@@ -2,10 +2,9 @@
 # This file is distributed under the same license as the Plugins - FSM Custom Featured Image Caption - Development (trunk) package.
 msgid ""
 msgstr ""
-"Project-Id-Version: Plugins - FSM Custom Featured Image Caption - "
-"Development (trunk)\n"
+"Project-Id-Version: Plugins - FSM Custom Featured Image Caption - Development (trunk)\n"
 "POT-Creation-Date: 2017-10-04 14:05+0100\n"
-"PO-Revision-Date: 2020-09-22 12:48+0200\n"
+"PO-Revision-Date: 2026-11-13 17:09+0100\n"
 "Last-Translator: Antonio Vicién Faure <antonio@antonio.cat>\n"
 "Language-Team: \n"
 "Language: ca\n"
@@ -13,8 +12,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Poedit 2.3\n"
-"X-Poedit-KeywordsList: __;_e\n"
+"X-Generator: Poedit 3.4.4\n"
+"X-Poedit-KeywordsList: __;_e;esc_html_e\n"
 "X-Poedit-Basepath: .\n"
 "X-Poedit-SearchPath-0: ../../plugins/fsm-custom-featured-image-caption\n"
 
@@ -66,6 +65,14 @@ msgstr "Estil personalitzat"
 msgid "If checked, HTML code inside the caption text will be processed"
 msgstr "Processa el codi HTML de la llegenda"
 
+#: ../../plugins/fsm-custom-featured-image-caption/fsm-custom-featured-image-caption.php:239
+msgid "Keep featured images visible in lists/archives"
+msgstr "Mantenir visibles les imatges destacades en llistes i arxius"
+
+#: ../../plugins/fsm-custom-featured-image-caption/fsm-custom-featured-image-caption.php:241
+msgid "When \"Hide the featured image\" is selected for a post or page, hide it only on its own single view. Keep it visible in post lists, archives and search results. Captions in lists still follow the \"Show image captions in lists\" setting."
+msgstr "Quan es marca \"Amaga la imatge destacada\" en una entrada o pàgina, amaga-la només a la seva vista individual. Deixa-la visible en llistes d'entrades, arxius i resultats de cerca. Les llegendes en llistes continuen respectant l'opció \"Mostra la llegenda de les imatges a les llistes\"."
+
 #~ msgid "http://wp.fesomia.cat"
 #~ msgstr "http://wp.fesomia.cat"
 
@@ -73,6 +80,4 @@ msgstr "Processa el codi HTML de la llegenda"
 #~ msgstr "Fesomia"
 
 #~ msgid "Allows you to add a custom caption to the featured image of a post."
-#~ msgstr ""
-#~ "Us permet afegir un títol personalitzat a la imatge destacada d'una "
-#~ "publicació."
+#~ msgstr "Us permet afegir un títol personalitzat a la imatge destacada d'una publicació."

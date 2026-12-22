@@ -2,10 +2,9 @@
 # This file is distributed under the same license as the Plugins - FSM Custom Featured Image Caption - Development (trunk) package.
 msgid ""
 msgstr ""
-"Project-Id-Version: Plugins - FSM Custom Featured Image Caption - "
-"Development (trunk)\n"
+"Project-Id-Version: Plugins - FSM Custom Featured Image Caption - Development (trunk)\n"
 "POT-Creation-Date: 2017-10-04 16:31+0100\n"
-"PO-Revision-Date: 2020-09-22 13:14+0200\n"
+"PO-Revision-Date: 2026-11-13 17:09+0100\n"
 "Last-Translator: Antonio Vicién Faure <antonio@antonio.cat>\n"
 "Language-Team: \n"
 "Language: es\n"
@@ -13,8 +12,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Poedit 2.3\n"
-"X-Poedit-KeywordsList: __;_e\n"
+"X-Generator: Poedit 3.4.4\n"
+"X-Poedit-KeywordsList: __;_e;esc_html_e\n"
 "X-Poedit-Basepath: ../../plugins/fsm-custom-featured-image-caption\n"
 "X-Poedit-SearchPath-0: ../../plugins/fsm-custom-featured-image-caption\n"
 
@@ -66,6 +65,14 @@ msgstr "Estilo predeterminado"
 msgid "If checked, HTML code inside the caption text will be processed"
 msgstr "Procesar el código HTML en la leyenda"
 
+#: ../../plugins/fsm-custom-featured-image-caption/fsm-custom-featured-image-caption.php:239
+msgid "Keep featured images visible in lists/archives"
+msgstr "Mantener visibles las imágenes destacadas en listas y archivos"
+
+#: ../../plugins/fsm-custom-featured-image-caption/fsm-custom-featured-image-caption.php:241
+msgid "When \"Hide the featured image\" is selected for a post or page, hide it only on its own single view. Keep it visible in post lists, archives and search results. Captions in lists still follow the \"Show image captions in lists\" setting."
+msgstr "Cuando se marca \"Ocultar la imagen destacada\" en una entrada o página, ocúltala solo en su vista individual. Mantenla visible en listas de entradas, archivos y resultados de búsqueda. Las leyendas en listas siguen respetando la opción \"Mostrar las leyendas de las imágenes en las listas\"."
+
 #~ msgid "http://wp.fesomia.cat"
 #~ msgstr "http://wp.fesomia.cat"
 
@@ -73,6 +80,4 @@ msgstr "Procesar el código HTML en la leyenda"
 #~ msgstr "Fesomia"
 
 #~ msgid "Allows you to add a custom caption to the featured image of a post."
-#~ msgstr ""
-#~ "Te permite agregar una leyenda personalizada a la imagen destacada de una "
-#~ "publicación"
+#~ msgstr "Te permite agregar una leyenda personalizada a la imagen destacada de una publicación"

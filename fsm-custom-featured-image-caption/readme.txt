@@ -2,7 +2,7 @@
 Contributors: fesomia
 Tags: featured image, caption, images, credits, copyright
 Requires at least: 4
-Tested up to: 6.8
+Tested up to: 7.3
 Stable tag: trunk
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -49,13 +49,14 @@ Go to *Settings > FSM Custom Featured Image Caption* to set up the CSS and HTML 
 * **Allow HTML code**: Check it if you want to parse the caption text as HTML if you need the browser to parse HTML tags instead of showing them. Keep in mind that incorrect HTML code or orphan tags can break your layout.
 * **Allow shortcodes**: Check it if you want to parse the shortcodes present in the caption text. Note that if the shortcode returns HTML it will not be filtered, regardless of the "allow html code" option state; also, complex shortcodes output may alter your layout. When activated, you can write the shortcode you want to use in the caption box in the usual way, i.e. : `Venetian landscape [myshortcode option1="text"]`
 * **Show image captions in lists**: Disabled by default. Check if you want to show the caption when the featured image appears in lists, i.e. in a category page, in a widget with latest posts, etc. Note that some themes may add containers around the image (i.e. a link tag) witch can conflict with the aspect of the caption.
+* **Keep featured images visible in lists/archives**: Disabled by default to preserve existing behavior. When enabled, "Hide the featured image" only hides the image on the post or page's own single view. Images remain visible in post lists, archives, search results and lists of other posts within a single page. Captions remain controlled independently by "Show image captions in lists" and "Hide the caption". A static front page follows the single-view rule for its own featured image.
 * **Enable compatibility with Divi themes**: Disabled by default. Allows the plugin to work with Divi. Please read the description and the FAQ sections for more info about this option
 
 = Shortcode =
 
 We’ve added a shortcode that allows you to put the featured image (and it’s caption) in your page. Just write `[FSM_featured_image]` anywhere in the content edit box of your post or page to display it. You can also select the size of the image with the parameter "size". Note that defined image sizes may differ between WordPress themes. The defaults are these: thumbnail, medium, medium_large, large and full.
 
-By using the shortcode, the plugin will try to remove the featured image from your theme’s default position to prevent it from appearing twice. Anyway, this is as this is an experimental feature and results may fluctuate. It also will not appear in lists.
+On an individual post or page, the shortcode displays the featured image where you place it. If the theme uses WordPress's standard featured image output, the plugin hides the theme's default copy for that post or page to avoid showing it twice. The shortcode does not replace featured images in lists.
 
 Note that the usage of the shortcode is not related to the "Allow shortcodes" option in the settings page.
 
@@ -80,8 +81,6 @@ Both functions accept parameters passed inside an array with the following keys:
 Usage example: `php
 the_FSM_featured_image_caption( array('tag' => 'p', 'class' => 'class1 class2', 'style' => 'color: red;', 'allow_html'=> true, 'allow_shortcodes'=>true );
 `
-
-In Gutenberg themes, the plugin generates a nested <figure> tag. If you need to ensure the resulting HTML code is syntactically proper, you can try using this filter in your theme functions.php file: `add_filter('render_block_core/post-featured-image', 'FSMCFIC_featured_image_block_fix', 10, 2);`
 
 = Translations =
 
@@ -127,6 +126,11 @@ Note that the plugin only adds some tags to the image to show the caption, and o
 2. Plugin in the Post editing page.
 
 == Changelog ==
+
+= 1.27 =
+* Added an optional setting to keep featured images visible in lists, archives and search results when hidden on their own single view. Disabled by default to preserve existing behavior. Caption visibility in lists remains independently configurable.
+* Fixed minor bugs in caption saving and handling of missing featured images, and improved PHP compatibility.
+* Fixed duplicate prevention for the featured image shortcode: the plugin now checks the content of the post whose featured image is being rendered, even when a theme or widget has made another post current.
 
 = 1.26 =
 * Added additional sanitization to the caption box to prevent script injection from admin input

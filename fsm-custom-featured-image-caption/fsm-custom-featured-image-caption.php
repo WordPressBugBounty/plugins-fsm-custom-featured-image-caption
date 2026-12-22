@@ -2,7 +2,7 @@
 /**
 * Plugin Name: FSM Custom Featured Image Caption
 * Description: Allows adding custom captions to the featured image of posts and pages
-* Version: 1.26
+* Version: 1.27
 * Author: Fesomia
 * Author URI: http://wp.fesomia.cat
 
@@ -32,6 +32,7 @@ if ( ! class_exists( 'FSMCustomFeaturedImageCaption' ) ) {
 	class FSMCustomFeaturedImageCaption {
 		private $fsm_custom_featured_image_caption_options;
 		private $FSMFIC_option_hooksuffix;
+		private $transtext = array();
 
 		public function __construct() {
 			add_action( 'admin_menu', array( $this, 'fsm_custom_featured_image_caption_add_plugin_page' ) );
@@ -146,6 +147,10 @@ if ( ! class_exists( 'FSMCustomFeaturedImageCaption' ) ) {
 				$sanitary_values['show_in_lists'] = (int)$input['show_in_lists'];
 			}
 			
+			if ( isset( $input['keep_images_in_lists'] ) ) {
+				$sanitary_values['keep_images_in_lists'] = '1' === (string) $input['keep_images_in_lists'] ? 1 : 0;
+			}
+
 			if ( isset( $input['ignore_original_caption'] ) ) {
 				$sanitary_values['ignore_original_caption'] = (int)$input['ignore_original_caption'];
 			}
@@ -229,6 +234,11 @@ if ( ! class_exists( 'FSMCustomFeaturedImageCaption' ) ) {
 						);
 					?>
 				</p>
+				<p>
+					<input type="checkbox" name="fsm_custom_featured_image_caption_options[keep_images_in_lists]" id="cfic_keep_images_in_lists" value="1" aria-describedby="cfic_keep_images_in_lists_help" <?php checked( ! empty( $this->fsm_custom_featured_image_caption_options['keep_images_in_lists'] ) ); ?>>
+					<label for="cfic_keep_images_in_lists"><?php esc_html_e( 'Keep featured images visible in lists/archives', 'fsm-custom-featured-image-caption' ); ?></label>
+				</p>
+				<p class="description" id="cfic_keep_images_in_lists_help" style="margin-left: 24px; max-width: 60ch; font-size: 12px; font-style: italic; color: #646970;"><?php esc_html_e( 'When "Hide the featured image" is selected for a post or page, hide it only on its own single view. Keep it visible in post lists, archives and search results. Captions in lists still follow the "Show image captions in lists" setting.', 'fsm-custom-featured-image-caption' ); ?></p>
 				<p>
 					<?php
 						printf(
@@ -491,10 +501,12 @@ if ( ! class_exists( 'FSMCustomFeaturedImageCaption' ) ) {
 			$is_revision = wp_is_post_revision( $post_id );
 
 			// check nonce
-			$is_valid_nonce = ( isset( $_POST[ 'FSMFIC_nonce' ] ) && wp_verify_nonce( $_POST[ 'FSMFIC_nonce' ], 'FSMFIC_save_custom_meta' ) ) ? 'true' : 'false';
+			$is_valid_nonce = isset( $_POST['FSMFIC_nonce'] )
+				&& is_string( $_POST['FSMFIC_nonce'] )
+				&& wp_verify_nonce( wp_unslash( $_POST['FSMFIC_nonce'] ), 'FSMFIC_save_custom_meta' );
 
 			// exit script depending on save status and nonce
-			if ( $is_autosave || $is_revision || ! $is_valid_nonce ) {
+			if ( $is_autosave || $is_revision || ! $is_valid_nonce || ! current_user_can( 'edit_post', $post_id ) ) {
 				return;
 			}
 			
@@ -540,7 +552,7 @@ if ( ! class_exists( 'FSMCustomFeaturedImageCaption' ) ) {
 	 */
 
 //returns the caption
- if (!function_exists('the_FSM_featured_image_caption'))
+ if (!function_exists('get_FSM_featured_image_caption'))
  {
 	function get_FSM_featured_image_caption( $args = array() ) {
 		
@@ -665,7 +677,7 @@ function FSMCFIC_get_featured_image_caption($post,$args=array())
 	
 	if (!$post_id)
 	{
-		$post_id = ( null === $post->ID ) ? get_the_ID() : $post->ID;
+		$post_id = isset( $post->ID ) ? $post->ID : get_the_ID();
 	}
 	
 	//if the editor has selected the hide caption option and it's not forced via arguments, end and return an empty string
@@ -677,8 +689,10 @@ function FSMCFIC_get_featured_image_caption($post,$args=array())
 	if (!$ignore_original_caption)
 	{
 		$post_thumbnail_id = get_post_thumbnail_id( $post_id );
-		$attachment = get_post ( $post_thumbnail_id );
-		$caption=$attachment->post_excerpt;	//get default caption
+		$attachment = $post_thumbnail_id ? get_post( $post_thumbnail_id ) : null;
+		if ( $attachment ) {
+			$caption = $attachment->post_excerpt; // get default caption
+		}
 	}
 	
 	//get custom caption
@@ -709,6 +723,20 @@ function FSMCFIC_get_featured_image_caption($post,$args=array())
 }
 
 
+// Use the same context for caption visibility and featured image visibility.
+function FSMCFIC_is_list_context( $post_id ) {
+	return ! is_singular() || get_queried_object_id() != $post_id;
+}
+
+function FSMCFIC_should_hide_featured_image( $post_id ) {
+	if ( ! get_post_meta( $post_id, '_FSMCFIC_featured_image_hide', true ) ) {
+		return false;
+	}
+
+	$options = get_option( 'fsm_custom_featured_image_caption_options' );
+	return empty( $options['keep_images_in_lists'] ) || ! FSMCFIC_is_list_context( $post_id );
+}
+
 function FSMCFIC_add_caption( $html, $post_id = false ) {
 	global $post;
 	
@@ -717,13 +745,11 @@ function FSMCFIC_add_caption( $html, $post_id = false ) {
 	
 	if (!$post_id)
 	{
-		$post_id = ( null === $post->ID ) ? get_the_ID() : $post->ID;
+		$post_id = isset( $post->ID ) ? $post->ID : get_the_ID();
 	}
 	
-	$hide_featured = get_post_meta ( $post_id, '_FSMCFIC_featured_image_hide', true );
-	
-	//If the editor does not want the image to appear, we return an empty string
-	if ($hide_featured) { return ''; }
+ 	// Respect the per-post setting and the optional exception for lists.
+	if ( FSMCFIC_should_hide_featured_image( $post_id ) ) { return ''; }
 	
 	//get the plugin general options
 	$plugin_options=get_option( 'fsm_custom_featured_image_caption_options' );
@@ -775,16 +801,16 @@ function FSMCFIC_post_featured_image_filter( $html, $post_id) {
 	
 
 	
-	$current_page_id = get_queried_object_id();
+	// List context is shared with FSMCFIC_add_caption().
 	
 	$plugin_options=get_option( 'fsm_custom_featured_image_caption_options' );
 	$show_in_lists = isset($plugin_options['show_in_lists'])?$plugin_options['show_in_lists']:false;
 
 	if (!$post_id)
 	{
-		$post_id = ( null === $post->ID ) ? get_the_ID() : $post->ID;
+		$post_id = isset( $post->ID ) ? $post->ID : get_the_ID();
 	}
-	$hide_featured = get_post_meta ( $post_id, '_FSMCFIC_featured_image_hide', true );
+	$hide_featured = FSMCFIC_should_hide_featured_image( $post_id );
 	
 	
 	
@@ -792,14 +818,16 @@ function FSMCFIC_post_featured_image_filter( $html, $post_id) {
 	if ($hide_featured) {return '';}
 	
 	//If it's a list, or a list inside a singular page (i.e. in a widget) and "show in lists" is not active, don't do anything else
-	$is_list = !is_singular() || $current_page_id != $post_id;
+	$is_list = FSMCFIC_is_list_context( $post_id );
 
 	if ( $is_list && !$show_in_lists) { return $html; }
 	
 	//if ( !is_singular() || !is_main_query()) { return $html; }
 	
-	//if  the post already contains the shortcode don't show the featured image twice
-	if (!$is_list && has_shortcode($post->post_content, 'FSM_featured_image')) {return ''; }
+	// Avoid duplicating the featured image when this post contains the shortcode.
+	if ( ! $is_list && has_shortcode( get_post_field( 'post_content', $post_id, 'raw' ), 'FSM_featured_image' ) ) {
+		return '';
+	}
 
 
 	return FSMCFIC_add_caption($html, $post_id);
